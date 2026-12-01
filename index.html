@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before & After Comparison</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 8px;
+    }
+    .compare-container {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      background: #ffffff;
+    }
+    .before-layer {
+      clip-path: inset(0 50% 0 0);
+      z-index: 2;
+    }
+    .badge {
+      position: absolute;
+      top: 14px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      z-index: 4;
+      pointer-events: none;
+      color: #ffffff;
+    }
+    .badge-before { left: 14px; background: rgba(15, 23, 42, 0.8); }
+    .badge-after  { right: 14px; background: rgba(6, 59, 39, 0.9); }
+    .divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #063b27;
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #063b27;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .slider-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+    }
+  </style>
+</head>
+<body>
+  <div class="compare-container">
+    <div class="compare-layer after-layer">
+      <img id="afterImg" src="" alt="After" />
+    </div>
+    <div class="compare-layer before-layer" id="beforeLayer">
+      <img id="beforeImg" src="" alt="Before" />
+    </div>
+
+    <span class="badge badge-before" id="beforeBadge">Before</span>
+    <span class="badge badge-after" id="afterBadge">After</span>
+
+    <div class="divider" id="divider">
+      <div class="handle" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left:-6px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </div>
+    </div>
+
+    <input type="range" min="0" max="100" value="50" aria-label="Comparison slider" class="slider-input" id="slider" />
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById("beforeImg").src = params.get("before") || "01-before.png";
+    document.getElementById("afterImg").src = params.get("after") || "01-after.png";
+    if (params.get("bLabel")) document.getElementById("beforeBadge").textContent = params.get("bLabel");
+    if (params.get("aLabel")) document.getElementById("afterBadge").textContent = params.get("aLabel");
+
+    const slider = document.getElementById("slider");
+    const beforeLayer = document.getElementById("beforeLayer");
+    const divider = document.getElementById("divider");
+
+    function updatePosition(val) {
+      beforeLayer.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      divider.style.left = `${val}%`;
+    }
+
+    slider.addEventListener("input", (e) => updatePosition(e.target.value));
+    updatePosition(50);
+  </script>
+</body>
+</html>
